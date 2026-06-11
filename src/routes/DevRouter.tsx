@@ -8,6 +8,9 @@ import SamplePage3 from '@/pages/01_Dev/SamplePage3'
 import TestApi from '@/pages/01_Dev/TestApi'
 import TestStreaming from '@/pages/01_Dev/TestStreaming'
 import PlaybackPage from '@/pages/01_Dev/PlaybackPage'
+import StatsSamplePage1 from '@/pages/01_Dev/StatsSamplePage1'
+import StatsSamplePage2 from '@/pages/01_Dev/StatsSamplePage2'
+import StatsSamplePage3 from '@/pages/01_Dev/StatsSamplePage3'
 import StreamingPage from '@/pages/01_Dev/StreamingPage'
 import bell from '@/assets/images/bell.svg'
 import set from '@/assets/images/set.svg'
@@ -636,6 +639,18 @@ export const devRoutes: RouteConfig[] = [
       {
         path: 'playback',
         element: <PlaybackPage />,
+      },
+      {
+        path: 'stats-sample1',
+        element: <StatsSamplePage1 />,
+      },
+      {
+        path: 'stats-sample2',
+        element: <StatsSamplePage2 />,
+      },
+      {
+        path: 'stats-sample3',
+        element: <StatsSamplePage3 />,
       },
     ],
   },

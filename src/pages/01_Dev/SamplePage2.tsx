@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import clsx from 'clsx'
-import { getStationGates, getGateStreams } from '@/api/streams'
+import { getStationGates, getGateStreams } from '@/api/devImageBackendApi'
 import TestPlayerSlot from '@/components/TestPlayerSlot'
 import { useStationContext } from '@/routes/DevRouter'
 

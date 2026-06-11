@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import clsx from 'clsx'
 import live from '@/assets/images/live.svg'
 import PlayerSlot from '@/components/PlayerSlot'
+import { getDevImageConfig } from '@/api/devImageBackendApi'
 
 const StreamingPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true)
@@ -9,12 +10,13 @@ const StreamingPage: React.FC = () => {
   const [gates, setGates] = useState<string[]>()
   // 선택된 gate 목록 관리
   const [selectedGate, setSelectedGate] = useState<string[]>()
+  const [whepUrl, setWhepUrl] = useState('')
 
   const getGates = async () => {
-    // const response = await getGates()
-    // setGates(response.data)
-    setGates(['gate-001'])
-    setSelectedGate(['gate-001'])
+    const config = await getDevImageConfig()
+    setGates([config.mediamtx_path])
+    setSelectedGate([config.mediamtx_path])
+    setWhepUrl(config.whep_url)
   }
 
   useEffect(() => {
@@ -71,8 +73,9 @@ const StreamingPage: React.FC = () => {
               <div className={clsx('video-card', isLoading ? 'loading' : '')}>
                 <div className="video">
                   <PlayerSlot
-                    streamId={'stream-001'}
+                    streamId={selectedGate[0]}
                     mode="main"
+                    whepUrl={whepUrl}
                     onStatusChange={status => {
                       setIsLoading(status !== 'rendering')
                     }}

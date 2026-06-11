@@ -1,143 +1,125 @@
 import React from 'react'
-import { ping } from '@/api/debug'
-import { issueToken } from '@/api/token'
 import {
-  issuePlayTicket,
-  getStations,
-  getStationGates,
-  getGateStreams,
-} from '@/api/streams'
+  getDevImageConfig,
+  getReplayClip,
+  getReplayEvents,
+  getReplayRange,
+  getReplaySolutions,
+} from '@/api/devImageBackendApi'
 
 type LogEntry = {
   timestamp: string
   request: {
     method: string
     url: string
-    headers: Record<string, any>
-    hasToken: boolean
   }
   response?: {
     status: number
     statusText: string
-    data: any
+    data: unknown
   }
   error?: {
     message: string
-    status: number | string
   }
   duration?: string
 }
 
+const buttonStyle: React.CSSProperties = {
+  border: '2px solid #333',
+  padding: '8px 16px',
+  cursor: 'pointer',
+}
+
 export default function TestApi() {
   const [log, setLog] = React.useState<string>('')
-  const [selectedStationId, setSelectedStationId] =
-    React.useState<string>('station-001')
-  const [selectedGateId, setSelectedGateId] = React.useState<string>('gate-001')
-  const [selectedStreamId, setSelectedStreamId] =
-    React.useState<string>('stream-001')
+  const [path, setPath] = React.useState<string>('seoul_station_01/stitched')
+  const [tsWallUs, setTsWallUs] = React.useState<string>('')
 
-  const formatLog = (entry: LogEntry) => {
-    return JSON.stringify(entry, null, 2)
-  }
+  const formatLog = (entry: LogEntry) => JSON.stringify(entry, null, 2)
 
   const executeApiCall = async (
-    apiCall: () => Promise<any>,
+    apiCall: () => Promise<unknown>,
     method: string,
     endpoint: string
   ) => {
     try {
-      // Request 정보 수집
-      const token = import.meta.env.VITE_DEV_AUTH_TOKEN
-      const isPublicApi = endpoint === '/v1/ping' || endpoint === '/v1/token'
-
-      const requestInfo = {
-        method,
-        url: `/api${endpoint}`,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && !isPublicApi
-            ? { Authorization: `Bearer ${token}` }
-            : {}),
-        },
-        hasToken: !!(token && !isPublicApi),
-      }
-
-      // API 호출
       const startTime = Date.now()
       const response = await apiCall()
       const duration = Date.now() - startTime
 
-      // 전체 로그 생성
-      const logEntry: LogEntry = {
-        timestamp: new Date().toISOString(),
-        request: requestInfo,
-        response: {
-          status: 200,
-          statusText: 'OK',
-          data: response,
-        },
-      }
-
-      setLog(formatLog({ ...logEntry, duration: `${duration}ms` }))
-    } catch (e: any) {
-      const token = import.meta.env.VITE_DEV_AUTH_TOKEN
-      const isPublicApi = endpoint === '/v1/ping' || endpoint === '/v1/token'
-
-      const errorLog = {
-        timestamp: new Date().toISOString(),
-        request: {
-          method,
-          url: `/api${endpoint}`,
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token && !isPublicApi
-              ? { Authorization: `Bearer ${token}` }
-              : {}),
+      setLog(
+        formatLog({
+          timestamp: new Date().toISOString(),
+          request: {
+            method,
+            url: `/api${endpoint}`,
           },
-          hasToken: !!(token && !isPublicApi),
-        },
-        error: {
-          message: e.message,
-          status: e.response?.status || 'N/A',
-        },
-      }
-      setLog(formatLog(errorLog))
+          response: {
+            status: 200,
+            statusText: 'OK',
+            data: response,
+          },
+          duration: `${duration}ms`,
+        })
+      )
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Unknown API error'
+      setLog(
+        formatLog({
+          timestamp: new Date().toISOString(),
+          request: {
+            method,
+            url: `/api${endpoint}`,
+          },
+          error: {
+            message,
+          },
+        })
+      )
     }
   }
 
-  // ========================== PUBLIC APIs ==========================
-  const testPing = () => executeApiCall(ping, 'GET', '/v1/ping')
-  const testToken = () => executeApiCall(issueToken, 'POST', '/v1/token')
-  // ========================== PUBLIC APIs ==========================
+  const testConfig = () =>
+    executeApiCall(async () => {
+      const config = await getDevImageConfig()
+      setPath(config.mediamtx_path)
+      return config
+    }, 'GET', '/config')
 
-  // ========================== PRIVATE APIs ==========================
-  const testStations = () => executeApiCall(getStations, 'GET', '/v1/stations')
+  const testReplaySolutions = () =>
+    executeApiCall(() => getReplaySolutions(), 'GET', '/replay/solutions')
 
-  const testStationGates = () =>
+  const testReplayRange = () =>
     executeApiCall(
-      () => getStationGates(selectedStationId),
+      () => getReplayRange({ path }),
       'GET',
-      `/v1/stations/${selectedStationId}/gates`
+      `/replay/range?path=${path}`
     )
 
-  const testGateStreams = () =>
+  const testReplayEvents = () =>
     executeApiCall(
-      () => getGateStreams(selectedGateId),
+      () => getReplayEvents({ path, limit: 10 }),
       'GET',
-      `/v1/gates/${selectedGateId}/streams`
+      `/replay/events?path=${path}&limit=10`
     )
 
-  const testTicket = () =>
+  const testReplayClip = () =>
     executeApiCall(
-      () => issuePlayTicket(selectedStreamId),
-      'POST',
-      `/v1/streams/${selectedStreamId}/play-ticket`
+      () =>
+        getReplayClip({
+          path,
+          ts_wall_us: Number(tsWallUs),
+          pre_s: 5,
+          post_s: 5,
+        }),
+      'GET',
+      `/replay/clip?path=${path}&ts_wall_us=${tsWallUs}&pre_s=5&post_s=5`
     )
-  // ========================== PRIVATE APIs ==========================
 
   return (
     <div style={{ padding: 16 }}>
-      <h2 style={{ fontSize: '2rem' }}>Api Test</h2>
+      <h2 style={{ fontSize: '2rem' }}>Dev Image Backend API Test</h2>
 
       <div
         style={{
@@ -146,123 +128,68 @@ export default function TestApi() {
           flexDirection: 'column',
           gap: 8,
           marginBottom: 12,
-          width: '20vw',
+          width: '32rem',
         }}
       >
-        <h2 style={{ fontSize: '1.5rem', marginTop: 12 }}>Public APIs</h2>
-        <button
-          onClick={testPing}
-          style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
-          }}
-        >
-          GET /ping
+        <button onClick={testConfig} style={buttonStyle}>
+          GET /api/config
         </button>
-        <button
-          onClick={testToken}
-          style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
-          }}
-        >
-          POST /token
+        <button onClick={testReplaySolutions} style={buttonStyle}>
+          GET /api/replay/solutions
         </button>
 
-        <h2 style={{ fontSize: '1.5rem', marginTop: 12 }}>Private APIs</h2>
-        <button
-          onClick={testStations}
-          style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
-          }}
-        >
-          GET /stations
-        </button>
-
-        <div style={{ marginTop: 8 }}>
-          <label style={{ fontSize: '1.3rem', marginRight: 8 }}>
-            Station ID:
-          </label>
+        <label style={{ fontSize: '1.3rem', marginTop: 8 }}>
+          MediaMTX path
           <input
             type="text"
-            value={selectedStationId}
-            onChange={e => setSelectedStationId(e.target.value)}
+            value={path}
+            onChange={event => setPath(event.target.value)}
             style={{
+              display: 'block',
+              marginTop: 4,
               padding: '4px 8px',
               fontSize: '1.3rem',
               border: '1px solid #ccc',
               borderRadius: 4,
-              width: '150px',
+              width: '100%',
             }}
           />
-        </div>
-        <button
-          onClick={testStationGates}
-          style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
-          }}
-        >
-          GET /stations/{'{stationId}'}/gates
+        </label>
+
+        <button onClick={testReplayRange} style={buttonStyle}>
+          GET /api/replay/range
+        </button>
+        <button onClick={testReplayEvents} style={buttonStyle}>
+          GET /api/replay/events?limit=10
         </button>
 
-        <div style={{ marginTop: 8 }}>
-          <label style={{ fontSize: '1.3rem', marginRight: 8 }}>Gate ID:</label>
+        <label style={{ fontSize: '1.3rem', marginTop: 8 }}>
+          ts_wall_us for clip
           <input
             type="text"
-            value={selectedGateId}
-            onChange={e => setSelectedGateId(e.target.value)}
+            value={tsWallUs}
+            onChange={event => setTsWallUs(event.target.value)}
+            placeholder="events 응답의 ts_wall_us 입력"
             style={{
+              display: 'block',
+              marginTop: 4,
               padding: '4px 8px',
               fontSize: '1.3rem',
               border: '1px solid #ccc',
               borderRadius: 4,
-              width: '150px',
+              width: '100%',
             }}
           />
-        </div>
+        </label>
         <button
-          onClick={testGateStreams}
+          onClick={testReplayClip}
+          disabled={!Number(tsWallUs)}
           style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
+            ...buttonStyle,
+            opacity: Number(tsWallUs) ? 1 : 0.5,
           }}
         >
-          GET /gates/{'{gateId}'}/streams
-        </button>
-
-        <div style={{ marginTop: 8 }}>
-          <label style={{ fontSize: '1.3rem', marginRight: 8 }}>
-            Stream ID:
-          </label>
-          <input
-            type="text"
-            value={selectedStreamId}
-            onChange={e => setSelectedStreamId(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              fontSize: '1.3rem',
-              border: '1px solid #ccc',
-              borderRadius: 4,
-              width: '150px',
-            }}
-          />
-        </div>
-        <button
-          onClick={testTicket}
-          style={{
-            border: '2px solid #333',
-            padding: '8px 16px',
-            cursor: 'pointer',
-          }}
-        >
-          POST /streams/{'{streamId}'}/play-ticket
+          GET /api/replay/clip
         </button>
       </div>
 
@@ -273,6 +200,7 @@ export default function TestApi() {
           color: '#0f0',
           padding: 12,
           borderRadius: 12,
+          whiteSpace: 'pre-wrap',
         }}
       >
         {log || 'API 호출 결과가 여기에 표시됩니다.'}
@@ -280,3 +208,4 @@ export default function TestApi() {
     </div>
   )
 }
+

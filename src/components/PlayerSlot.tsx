@@ -1,5 +1,5 @@
 import React from 'react'
-import { usePlayerMachine } from '@/hooks/usePlayerMachine'
+import { getDevImageConfig } from '@/api/devImageBackendApi'
 import { useWebRTCPlayer } from '@/hooks/useWebRTCPlayer'
 
 export default function PlayerSlot({
@@ -9,6 +9,7 @@ export default function PlayerSlot({
   onClick,
   detected = false,
   onStatusChange,
+  whepUrl: directWhepUrl,
 }: {
   streamId: string
   mode: 'main' | 'thumb'
@@ -16,32 +17,40 @@ export default function PlayerSlot({
   onClick?: () => void
   detected?: boolean
   onStatusChange?: (status: string) => void
+  whepUrl?: string
 }) {
-  const { state, actions } = usePlayerMachine()
   const videoRef = React.useRef<HTMLVideoElement>(null)
+  const [configWhepUrl, setConfigWhepUrl] = React.useState('')
+  const [configError, setConfigError] = React.useState<string | null>(null)
 
-  // 티켓 발급 및 자동 갱신 관리
   React.useEffect(() => {
-    actions.start(streamId)
-    return () => actions.disconnect() // unmount 시 정리(중요)
-  }, [streamId])
-
-  // ready 상태가 되면 자동으로 play 액션 호출
-  React.useEffect(() => {
-    if (state.status === 'ready') {
-      actions.play()
+    if (directWhepUrl) {
+      setConfigWhepUrl('')
+      setConfigError(null)
+      return
     }
-  }, [state.status, actions])
 
-  // WebRTC 플레이어 연결 (티켓이 있고 playing 상태일 때만)
-  const whepUrl =
-    state.status === 'playing' ||
-    state.status === 'paused' ||
-    state.status === 'ready' ||
-    state.status === 'connecting' ||
-    state.status === 'refreshing_ticket'
-      ? (state as any).ticket?.whepUrl || ''
-      : ''
+    let cancelled = false
+    setConfigError(null)
+    getDevImageConfig()
+      .then(config => {
+        if (!cancelled) {
+          setConfigWhepUrl(config.whep_url)
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setConfigWhepUrl('')
+          setConfigError(error?.message ?? 'config load failed')
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [directWhepUrl])
+
+  const whepUrl = directWhepUrl || configWhepUrl
 
   const { state: webrtcState, error: webrtcError } = useWebRTCPlayer({
     whepUrl,
@@ -49,16 +58,17 @@ export default function PlayerSlot({
     autoPlay: true,
     streamId,
   })
+  const fallbackStatus = configError || (whepUrl ? webrtcState : 'loading_config')
 
   // 상태 변경 시 부모에게 알림
   React.useEffect(() => {
     if (onStatusChange) {
       // WebRTC 상태 우선, 없으면 플레이어 상태
       // rendering 상태가 되면 실제 비디오가 화면에 표시되고 있음
-      const currentStatus = webrtcState !== 'idle' ? webrtcState : state.status
+      const currentStatus = webrtcState !== 'idle' ? webrtcState : fallbackStatus
       onStatusChange(currentStatus)
     }
-  }, [state.status, webrtcState, onStatusChange])
+  }, [fallbackStatus, webrtcState, onStatusChange])
 
   // mode가 'thumb'일 때는 썸네일 스타일
   if (mode === 'thumb') {
@@ -80,7 +90,6 @@ export default function PlayerSlot({
             height: '100%',
             objectFit: 'contain',
             display:
-              state.status === 'playing' ||
               webrtcState === 'playing' ||
               webrtcState === 'connected' ||
               webrtcState === 'rendering'
@@ -90,11 +99,10 @@ export default function PlayerSlot({
         />
         {/* 로딩/에러 상태 표시 */}
         {!(
-          state.status === 'playing' ||
           webrtcState === 'playing' ||
           webrtcState === 'connected' ||
           webrtcState === 'rendering'
-        ) && <div>{webrtcError || state.status}</div>}
+        ) && <div>{webrtcError || fallbackStatus}</div>}
       </button>
     )
   }
@@ -122,7 +130,6 @@ export default function PlayerSlot({
           height: '100%',
           objectFit: 'contain',
           display:
-            state.status === 'playing' ||
             webrtcState === 'playing' ||
             webrtcState === 'connected' ||
             webrtcState === 'rendering'
@@ -132,7 +139,6 @@ export default function PlayerSlot({
       />
       {/* 로딩/에러 상태 표시 */}
       {!(
-        state.status === 'playing' ||
         webrtcState === 'playing' ||
         webrtcState === 'connected' ||
         webrtcState === 'rendering'
@@ -148,7 +154,7 @@ export default function PlayerSlot({
             fontSize: '1.6rem',
           }}
         >
-          {webrtcError || state.status}
+          {webrtcError || fallbackStatus}
         </div>
       )}
     </div>

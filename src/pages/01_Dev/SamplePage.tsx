@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { getStationGates, getGateStreams } from '@/api/streams'
+import { getStationGates, getGateStreams } from '@/api/devImageBackendApi'
 import TestPlayerSlot from '@/components/TestPlayerSlot'
 import { useStationContext } from '@/routes/DevRouter'
 

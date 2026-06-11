@@ -1,5 +1,5 @@
 import React from 'react'
-import { usePlayerMachine } from '@/hooks/usePlayerMachine'
+import { getDevImageConfig } from '@/api/devImageBackendApi'
 import { useWebRTCPlayer } from '@/hooks/useWebRTCPlayer'
 
 // 애니메이션 스타일 추가
@@ -25,51 +25,57 @@ export default function TestPlayerSlot({
   selected = true,
   onClick,
   detected = false,
+  whepUrl: directWhepUrl,
 }: {
   streamId: string
   mode: 'main' | 'thumb'
   selected?: boolean
   onClick?: () => void
   detected?: boolean
+  whepUrl?: string
 }) {
-  const { state, actions } = usePlayerMachine()
   const videoRef = React.useRef<HTMLVideoElement>(null)
+  const [configWhepUrl, setConfigWhepUrl] = React.useState('')
+  const [configError, setConfigError] = React.useState<string | null>(null)
 
   // detected prop으로 감지 상태 제어
   const isDetected = detected
   const badgeText = isDetected ? 'Detected' : 'Normal'
   const badgeColor = isDetected ? '#f6335a' : '#09dc99'
 
-  // 티켓 발급 및 자동 갱신 관리
   React.useEffect(() => {
-    actions.start(streamId)
-    return () => actions.disconnect() // unmount 시 정리(중요)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streamId])
-
-  // ready 상태가 되면 자동으로 play 액션 호출
-  React.useEffect(() => {
-    if (state.status === 'ready') {
-      actions.play()
+    if (directWhepUrl) {
+      setConfigWhepUrl('')
+      setConfigError(null)
+      return
     }
-  }, [state.status, actions])
 
-  // WebRTC 플레이어 연결 (티켓이 있고 playing 상태일 때만)
-  const whepUrl =
-    state.status === 'playing' ||
-    state.status === 'paused' ||
-    state.status === 'ready' ||
-    state.status === 'connecting' ||
-    state.status === 'refreshing_ticket'
-      ? (state as any).ticket?.whepUrl || ''
-      : ''
+    let cancelled = false
+    setConfigError(null)
+    getDevImageConfig()
+      .then(config => {
+        if (!cancelled) {
+          setConfigWhepUrl(config.whep_url)
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setConfigWhepUrl('')
+          setConfigError(error?.message ?? 'config load failed')
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [directWhepUrl])
+
+  const whepUrl = directWhepUrl || configWhepUrl
 
   // 디버깅용 로그
   React.useEffect(() => {
-    console.log('[TestPlayerSlot] State:', state.status)
-    console.log('[TestPlayerSlot] Ticket:', (state as any).ticket)
     console.log('[TestPlayerSlot] WHEP URL:', whepUrl)
-  }, [state.status, whepUrl])
+  }, [whepUrl])
 
   const { state: webrtcState, error: webrtcError } = useWebRTCPlayer({
     whepUrl,
@@ -77,6 +83,7 @@ export default function TestPlayerSlot({
     autoPlay: true,
     streamId,
   })
+  const fallbackStatus = configError || (whepUrl ? webrtcState : 'loading_config')
 
   // mode가 'thumb'일 때는 썸네일 스타일
   if (mode === 'thumb') {
@@ -162,18 +169,18 @@ export default function TestPlayerSlot({
             height: '100%',
             objectFit: 'contain',
             display:
-              state.status === 'playing' ||
               webrtcState === 'playing' ||
-              webrtcState === 'connected'
+              webrtcState === 'connected' ||
+              webrtcState === 'rendering'
                 ? 'block'
                 : 'none',
           }}
         />
         {/* 로딩/에러 상태 표시 */}
         {!(
-          state.status === 'playing' ||
           webrtcState === 'playing' ||
-          webrtcState === 'connected'
+          webrtcState === 'connected' ||
+          webrtcState === 'rendering'
         ) && (
           <div
             style={{
@@ -187,7 +194,7 @@ export default function TestPlayerSlot({
               backgroundColor: '#1a1a1a',
             }}
           >
-            {webrtcError || state.status}
+            {webrtcError || fallbackStatus}
           </div>
         )}
       </button>
@@ -226,7 +233,7 @@ export default function TestPlayerSlot({
           border: '1px solid rgba(255, 255, 255, 0.1)',
         }}
       >
-        {streamId} / {state.status}
+        {streamId} / {fallbackStatus}
       </div>
 
       {/* 상태 뱃지 */}
@@ -259,18 +266,18 @@ export default function TestPlayerSlot({
           height: '100%',
           objectFit: 'contain',
           display:
-            state.status === 'playing' ||
             webrtcState === 'playing' ||
-            webrtcState === 'connected'
+            webrtcState === 'connected' ||
+            webrtcState === 'rendering'
               ? 'block'
               : 'none',
         }}
       />
       {/* 로딩/에러 상태 표시 */}
       {!(
-        state.status === 'playing' ||
         webrtcState === 'playing' ||
-        webrtcState === 'connected'
+        webrtcState === 'connected' ||
+        webrtcState === 'rendering'
       ) && (
         <div
           style={{
@@ -284,7 +291,7 @@ export default function TestPlayerSlot({
             backgroundColor: '#1a1a1a',
           }}
         >
-          {webrtcError || state.status}
+          {webrtcError || fallbackStatus}
         </div>
       )}
     </div>

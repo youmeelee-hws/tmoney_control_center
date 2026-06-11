@@ -17,7 +17,7 @@ import arrowWhite from '@/assets/images/arrow-w.svg'
 import mnIco1 from '@/assets/images/mn-ico1.svg'
 import close from '@/assets/images/close.svg'
 import { capitalizeFirstLetter } from '@/utils/str'
-import { getStations, type Station } from '@/api/streams'
+import { getStations, type Station } from '@/api/devImageBackendApi'
 
 // Context for sharing selected station
 type StationContextType = {

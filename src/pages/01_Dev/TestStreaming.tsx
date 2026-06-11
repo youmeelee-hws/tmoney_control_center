@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { getGateStreams } from '@/api/streams'
+import { getGateStreams } from '@/api/devImageBackendApi'
 import TestPlayerSlot from '@/components/TestPlayerSlot'
 
 export default function TestStreaming() {

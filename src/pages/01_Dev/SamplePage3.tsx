@@ -5,9 +5,7 @@ import {
   getStationGates,
   getGateStreams,
   type Station,
-  type Gate,
-  type Stream,
-} from '@/api/streams'
+} from '@/api/devImageBackendApi'
 
 // Type for gate with stream info
 type GateCam = {

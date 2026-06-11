@@ -42,6 +42,30 @@ export type ReplayEventItem = {
   event_id: number
   Event_Code: string
   value: Record<string, unknown>
+  tp?: Record<string, unknown>
+}
+
+export type ReplayJourneyGroup = {
+  id: string
+  journey_key?: string
+  journey_id?: string
+  journey_idx?: number
+  class?: number
+  entry_zone_id?: number | null
+  exit_zone_id?: number | null
+  anchor_ts_wall_us: number
+  anchor_ts_rfc3339?: string
+  last_zone_id?: number | null
+  payment_status?: 'paid' | 'unpaid' | 'pending' | string
+  gate_pass_event_code?: string | null
+  fashion_top_class?: string
+  fashion_top_color?: string
+  fashion_status?: string
+  fashion_attribute_code?: Record<string, unknown> | null
+  pay_kind?: string
+  card_id?: string
+  txn_id?: number | string
+  events?: ReplayEventItem[]
 }
 
 export type ReplayFrame = {
@@ -56,9 +80,18 @@ export type ReplayFrame = {
 export type ReplayEventsResponse = {
   solution_id: string
   path: string
-  count: number
+  count?: number
+  mode?: 'id'
   frames?: ReplayFrame[]
-  ids?: unknown[]
+  ids?: ReplayJourneyGroup[]
+  selection?: {
+    start_wall_us?: number
+    end_wall_us?: number
+    expand_s?: number
+    expanded_start_wall_us?: number
+    expanded_end_wall_us?: number
+  }
+  count_ids?: number
   page?: {
     limit: number
     has_more: boolean

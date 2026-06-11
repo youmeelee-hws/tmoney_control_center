@@ -7,6 +7,7 @@ import SamplePage2 from '@/pages/01_Dev/SamplePage2'
 import SamplePage3 from '@/pages/01_Dev/SamplePage3'
 import TestApi from '@/pages/01_Dev/TestApi'
 import TestStreaming from '@/pages/01_Dev/TestStreaming'
+import PlaybackPage from '@/pages/01_Dev/PlaybackPage'
 import StreamingPage from '@/pages/01_Dev/StreamingPage'
 import bell from '@/assets/images/bell.svg'
 import set from '@/assets/images/set.svg'
@@ -631,6 +632,10 @@ export const devRoutes: RouteConfig[] = [
       {
         path: 'streaming-test',
         element: <TestStreaming />,
+      },
+      {
+        path: 'playback',
+        element: <PlaybackPage />,
       },
     ],
   },

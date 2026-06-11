@@ -166,6 +166,247 @@
   }
 }
 
+.replay-page {
+  overflow-y: auto;
+  min-height: calc(100vh - 12rem);
+  box-sizing: border-box;
+
+  .replay-panel {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: variables.$cd-border-radius;
+    padding: 2.4rem;
+    margin-bottom: 1.6rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .replay-desc {
+    margin: 0.6rem 0 2rem;
+  }
+
+  .replay-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .replay-field {
+    .replay-label {
+      display: block;
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 0.6rem;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 4rem;
+      font-size: 1.4rem;
+    }
+  }
+
+  .replay-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    height: 100%;
+  }
+
+  .replay-btn {
+    @include button-border-style(rgba(255, 255, 255, 0.5));
+    height: 4rem;
+    font-size: 1.4rem;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .replay-btn--primary {
+    @include button-style(variables.$primary-color);
+    height: 4rem;
+    font-size: 1.4rem;
+  }
+
+  .replay-btn--sm {
+    height: 3rem;
+    font-size: 1.2rem;
+    padding: 0 1.2rem;
+    line-height: 3rem;
+  }
+
+  .replay-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    margin-bottom: 1.2rem;
+  }
+
+  .replay-toolbar-left {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .replay-page-info {
+    font-size: 1.3rem;
+    color: #efefef;
+    min-width: 8rem;
+  }
+
+  .replay-filter-input {
+    min-width: 24rem;
+  }
+
+  .replay-status {
+    margin-bottom: 1.2rem;
+  }
+
+  .replay-table-wrap {
+    max-height: clamp(18rem, calc(100vh - 58rem), 40rem);
+    min-height: 18rem;
+    overflow: auto;
+
+    &::-webkit-scrollbar {
+      width: 0.6rem;
+      height: 0.4rem;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.35);
+      }
+    }
+  }
+
+  .replay-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.3rem;
+
+    th,
+    td {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.8rem 0.6rem;
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #2a272b;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    td {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .replay-empty {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 2rem;
+    }
+
+    .mono {
+      font-family: monospace;
+      font-size: 1.2rem;
+    }
+  }
+
+  .replay-muted {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .replay-video-wrap {
+    margin-top: 0;
+
+    .video-card .video,
+    .replay-video {
+      height: min(28rem, 32vh) !important;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+  }
+
+  .replay-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2.4rem;
+
+    &-panel {
+      background: #1a181b;
+      border-radius: variables.$cd-border-radius;
+      width: min(90rem, 100%);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: variables.$box-shadow;
+    }
+
+    &-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.6rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.6rem 2rem;
+      overflow: auto;
+      font-size: 1.2rem;
+      line-height: 1.5;
+      flex: 1;
+      color: #efefef;
+    }
+  }
+}
+
 //notice alarm
 .notice {
   &-top {

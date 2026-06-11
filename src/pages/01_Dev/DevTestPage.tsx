@@ -10,67 +10,27 @@ type NavCard = {
 
 type CardGridProps = {
   items: NavCard[]
-  columns?: number
+  columns?: 1 | 3
 }
 
-function NavCardButton({ title, subtitle, onClick, accent = '#1890ff' }: NavCard) {
-  const [hovered, setHovered] = React.useState(false)
-
+function NavCardButton({
+  title,
+  subtitle,
+  onClick,
+  accent = '#1890ff',
+}: NavCard) {
   return (
     <button
       type="button"
+      className="portal-nav-btn"
       onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        minHeight: '88px',
-        padding: '14px 16px',
-        border: `1px solid ${hovered ? accent : '#e8e8e8'}`,
-        borderRadius: '8px',
-        backgroundColor: hovered ? `${accent}08` : '#fff',
-        cursor: 'pointer',
-        textAlign: 'left',
-        transition: 'border-color 0.2s, background-color 0.2s, box-shadow 0.2s',
-        boxShadow: hovered ? `0 4px 12px ${accent}22` : 'none',
-        width: '100%',
-      }}
+      style={{ ['--portal-accent' as string]: accent }}
     >
-      <span
-        style={{
-          fontSize: '15px',
-          fontWeight: 600,
-          color: '#262626',
-          lineHeight: 1.35,
-        }}
-      >
-        {title}
-      </span>
+      <span className="portal-nav-btn-title">{title}</span>
       {subtitle ? (
-        <span
-          style={{
-            marginTop: '6px',
-            fontSize: '12px',
-            color: '#8c8c8c',
-            lineHeight: 1.4,
-          }}
-        >
-          {subtitle}
-        </span>
+        <span className="portal-nav-btn-subtitle">{subtitle}</span>
       ) : null}
-      <span
-        style={{
-          marginTop: '10px',
-          fontSize: '12px',
-          fontWeight: 600,
-          color: accent,
-        }}
-      >
-        열기 →
-      </span>
+      <span className="portal-nav-btn-action">열기 →</span>
     </button>
   )
 }
@@ -78,11 +38,7 @@ function NavCardButton({ title, subtitle, onClick, accent = '#1890ff' }: NavCard
 function CardGrid({ items, columns = 3 }: CardGridProps) {
   return (
     <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-        gap: '10px',
-      }}
+      className={`portal-card-grid portal-card-grid--${columns}`}
     >
       {items.map(item => (
         <NavCardButton key={item.title} {...item} />
@@ -103,51 +59,16 @@ function SectionBlock({
   children: React.ReactNode
 }) {
   return (
-    <section
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        minWidth: 0,
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-        }}
-      >
+    <section className="portal-section">
+      <div className="portal-section-head">
         <div
-          style={{
-            width: '4px',
-            height: '20px',
-            borderRadius: '2px',
-            backgroundColor: accentColor,
-            flexShrink: 0,
-          }}
+          className="portal-section-accent"
+          style={{ backgroundColor: accentColor }}
         />
         <div>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: '16px',
-              fontWeight: 600,
-              color: '#262626',
-            }}
-          >
-            {title}
-          </h2>
+          <h2 className="portal-section-title">{title}</h2>
           {description ? (
-            <p
-              style={{
-                margin: '2px 0 0',
-                fontSize: '12px',
-                color: '#8c8c8c',
-              }}
-            >
-              {description}
-            </p>
+            <p className="portal-section-desc">{description}</p>
           ) : null}
         </div>
       </div>
@@ -217,41 +138,10 @@ const DevTestPage: React.FC = () => {
   ]
 
   return (
-    <div
-      style={{
-        flex: 1,
-        width: '100%',
-        overflow: 'auto',
-        backgroundColor: '#f5f5f5',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '20px 24px 28px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '20px',
-          minHeight: '100%',
-        }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(280px, 1fr) minmax(320px, 1.2fr)',
-            gap: '16px',
-            alignItems: 'start',
-          }}
-        >
-          <div
-            style={{
-              padding: '16px',
-              borderRadius: '10px',
-              border: '1px solid #d6e4ff',
-              backgroundColor: '#fff',
-            }}
-          >
+    <div className="portal-page portal-shell">
+      <div className="portal-shell-inner">
+        <div className="portal-grid-2">
+          <div className="portal-panel portal-panel--primary">
             <SectionBlock
               title="백엔드·미디어서버 통신 테스트"
               description="API · 스트리밍 연동 검증"
@@ -261,29 +151,17 @@ const DevTestPage: React.FC = () => {
             </SectionBlock>
           </div>
 
-          <div
-            style={{
-              padding: '16px',
-              borderRadius: '10px',
-              border: '1px dashed #d3adf7',
-              backgroundColor: '#fafafa',
-            }}
-          >
+          <div className="portal-panel portal-panel--sample">
             <SectionBlock
               title="UI/UX 디자인 샘플"
               description="화면 레이아웃·통계 표시 후보 비교"
               accentColor="#722ed1"
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div className="portal-subgroup">
                 <div>
                   <div
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#9254de',
-                      marginBottom: '8px',
-                      letterSpacing: '0.04em',
-                    }}
+                    className="portal-subgroup-label"
+                    style={{ color: '#9254de' }}
                   >
                     실시간 통계
                   </div>
@@ -291,13 +169,8 @@ const DevTestPage: React.FC = () => {
                 </div>
                 <div>
                   <div
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#531dab',
-                      marginBottom: '8px',
-                      letterSpacing: '0.04em',
-                    }}
+                    className="portal-subgroup-label"
+                    style={{ color: '#531dab' }}
                   >
                     실시간 모니터링
                   </div>

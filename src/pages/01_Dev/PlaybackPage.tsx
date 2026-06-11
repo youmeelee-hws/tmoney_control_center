@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
+import playIcon from '@/assets/images/play.svg'
 import {
   getDevImageConfig,
   getReplayClip,
@@ -32,68 +34,18 @@ import {
 
 type CursorParam = { ts_wall_us: number; frame_id: number } | null
 
-const panelStyle: React.CSSProperties = {
-  border: '1px solid #ddd',
-  borderRadius: '8px',
-  padding: '16px',
-  marginBottom: '16px',
-  backgroundColor: '#fff',
-}
-
-const labelStyle: React.CSSProperties = {
-  fontSize: '12px',
-  color: '#666',
-  marginBottom: '4px',
-}
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '6px 8px',
-  border: '1px solid #ccc',
-  borderRadius: '4px',
-  fontSize: '14px',
-}
-
-const btnStyle: React.CSSProperties = {
-  padding: '8px 14px',
-  border: '1px solid #ccc',
-  borderRadius: '4px',
-  backgroundColor: '#f5f5f5',
-  cursor: 'pointer',
-  fontSize: '14px',
-}
-
-const btnPrimaryStyle: React.CSSProperties = {
-  ...btnStyle,
-  backgroundColor: '#1890ff',
-  color: '#fff',
-  borderColor: '#1890ff',
-}
-
-const btnSmallStyle: React.CSSProperties = {
-  ...btnStyle,
-  padding: '4px 10px',
-  fontSize: '12px',
-}
-
 function PaymentBadge({ status }: { status: string }) {
   const st = String(status || '')
   if (st === 'PAID') {
-    return (
-      <span style={{ color: '#389e0d', fontWeight: 600 }}>결제</span>
-    )
+    return <span className="badge green">결제</span>
   }
   if (st === 'UNPAID') {
-    return (
-      <span style={{ color: '#cf1322', fontWeight: 600 }}>미결제</span>
-    )
+    return <span className="badge red">미결제</span>
   }
   if (st === 'PENDING') {
-    return (
-      <span style={{ color: '#d48806', fontWeight: 600 }}>확인중</span>
-    )
+    return <span className="badge orange">확인중</span>
   }
-  return <span style={{ color: '#999' }}>-</span>
+  return <span className="replay-muted">-</span>
 }
 
 export default function PlaybackPage() {
@@ -588,400 +540,285 @@ export default function PlaybackPage() {
   const nextDisabled =
     loading || mode === 'id' || !hasMore || !nextCursor
 
-  return (
-    <div
-      style={{
-        flex: 1,
-        overflow: 'auto',
-        padding: '16px 24px 32px',
-        backgroundColor: '#f7f7f7',
-        color: '#222',
-      }}
-    >
-      <section style={panelStyle}>
-        <header style={{ marginBottom: '16px' }}>
-          <h2 style={{ margin: 0, fontSize: '20px' }}>Replay (DB)</h2>
-          <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#666' }}>
-            DB 이벤트 목록에서 선택한 시각 기준으로 MediaMTX playback(`/get`)
-            클립을 재생합니다.
-          </p>
-        </header>
+  const stationTitle = path.split('/')[0] || 'Seoul Station'
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-            gap: '12px',
-            marginBottom: '12px',
-          }}
-        >
-          <label>
-            <div style={labelStyle}>페이지 크기(limit)</div>
-            <input
-              type="number"
-              value={limit}
-              min={1}
-              max={10000}
-              onChange={e => setLimit(clampInt(e.target.value, 50, 1, 10000))}
-              style={inputStyle}
-            />
-          </label>
-          <label>
-            <div style={labelStyle}>보기 모드</div>
-            <select
-              value={mode}
-              onChange={e =>
-                setMode(e.target.value === 'id' ? 'id' : 'raw')
-              }
-              style={inputStyle}
-            >
-              <option value="raw">RAW events (frame/event)</option>
-              <option value="id">ID 그룹 (paid/unpaid)</option>
-            </select>
-          </label>
-          <label>
-            <div style={labelStyle}>solution_id (DB)</div>
-            <select
-              value={solutionId}
-              onChange={e => handleSolutionChange(e.target.value)}
-              style={inputStyle}
-            >
-              {solutions.length === 0 ? (
-                <option value="">(DB에 solution_id 없음)</option>
-              ) : (
-                solutions.map(s => (
-                  <option key={s.solution_id} value={s.solution_id}>
-                    {s.solution_id} ({s.count_frames})
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
-          <label>
-            <div style={labelStyle}>path (MediaMTX)</div>
-            <input
-              type="text"
-              value={path}
-              onChange={e => setPath(e.target.value)}
-              style={inputStyle}
-            />
-          </label>
-          <label>
-            <div style={labelStyle}>시작(로컬)</div>
-            <input
-              type="datetime-local"
-              step={1}
-              value={startLocal}
-              onChange={e => setStartLocal(e.target.value)}
-              style={inputStyle}
-            />
-          </label>
-          <label>
-            <div style={labelStyle}>끝(로컬)</div>
-            <input
-              type="datetime-local"
-              step={1}
-              value={endLocal}
-              onChange={e => setEndLocal(e.target.value)}
-              style={inputStyle}
-            />
-          </label>
-          <div>
-            <div style={labelStyle}>actions</div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                style={btnPrimaryStyle}
-                disabled={loading}
-                onClick={() => loadEvents({ reset: true })}
+  return (
+    <div className="dashboard-body replay-page">
+      <div className="container">
+        <div className="top-box">
+          <div className="title mt-10">{stationTitle}</div>
+          <p className="live">
+            <img src={playIcon} alt="" />
+            DB playback
+          </p>
+          <div className="gate-box">
+            <p className="s-tit">View Mode</p>
+            <div className="tab-box ml-20 round">
+              <p
+                className={clsx('tab', mode === 'raw' ? 'active' : '')}
+                onClick={() => setMode('raw')}
               >
-                이벤트 불러오기
-              </button>
-              <button
-                type="button"
-                style={btnStyle}
-                onClick={() =>
-                  loadSolutions(config?.solution_id || null)
-                }
+                RAW events
+              </p>
+              <p
+                className={clsx('tab', mode === 'id' ? 'active' : '')}
+                onClick={() => setMode('id')}
               >
-                solution 목록 갱신
-              </button>
+                ID groups
+              </p>
             </div>
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '12px',
-            paddingTop: '8px',
-            borderTop: '1px solid #eee',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-end',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ fontSize: '13px', color: '#444', minWidth: '80px' }}>
-              {pageInfo}
+        <div className="replay-panel">
+          <p className="desc replay-desc">
+            DB 이벤트 목록에서 선택한 시각 기준으로 MediaMTX playback 클립을
+            재생합니다.
+          </p>
+
+          <div className="replay-controls">
+            <div className="replay-field">
+              <span className="replay-label">페이지 크기(limit)</span>
+              <input
+                type="number"
+                value={limit}
+                min={1}
+                max={10000}
+                onChange={e =>
+                  setLimit(clampInt(e.target.value, 50, 1, 10000))
+                }
+              />
             </div>
-            <label>
-              <div style={labelStyle}>이벤트 필터(Event_Code)</div>
+            <div className="replay-field">
+              <span className="replay-label">solution_id (DB)</span>
+              <select
+                value={solutionId}
+                onChange={e => handleSolutionChange(e.target.value)}
+              >
+                {solutions.length === 0 ? (
+                  <option value="">(DB에 solution_id 없음)</option>
+                ) : (
+                  solutions.map(s => (
+                    <option key={s.solution_id} value={s.solution_id}>
+                      {s.solution_id} ({s.count_frames})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+            <div className="replay-field">
+              <span className="replay-label">path (MediaMTX)</span>
               <input
                 type="text"
-                placeholder="예: ZONE_EXIT 또는 TP_PAID,TP_PASSED"
-                value={eventFilter}
-                onChange={e => setEventFilter(e.target.value)}
-                style={{ ...inputStyle, minWidth: '240px' }}
+                value={path}
+                onChange={e => setPath(e.target.value)}
               />
-            </label>
-            <button
-              type="button"
-              style={btnSmallStyle}
-              onClick={() => setEventFilter('')}
-            >
-              clear
-            </button>
+            </div>
+            <div className="replay-field">
+              <span className="replay-label">시작(로컬)</span>
+              <input
+                type="datetime-local"
+                step={1}
+                value={startLocal}
+                onChange={e => setStartLocal(e.target.value)}
+              />
+            </div>
+            <div className="replay-field">
+              <span className="replay-label">끝(로컬)</span>
+              <input
+                type="datetime-local"
+                step={1}
+                value={endLocal}
+                onChange={e => setEndLocal(e.target.value)}
+              />
+            </div>
+            <div className="replay-field">
+              <span className="replay-label">actions</span>
+              <div className="replay-actions">
+                <button
+                  type="button"
+                  className="replay-btn replay-btn--primary"
+                  disabled={loading}
+                  onClick={() => loadEvents({ reset: true })}
+                >
+                  이벤트 불러오기
+                </button>
+                <button
+                  type="button"
+                  className="replay-btn"
+                  onClick={() => loadSolutions(config?.solution_id || null)}
+                >
+                  solution 목록 갱신
+                </button>
+              </div>
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              type="button"
-              style={btnStyle}
-              disabled={prevDisabled}
-              onClick={gotoPrev}
-            >
-              이전
-            </button>
-            <button
-              type="button"
-              style={btnStyle}
-              disabled={nextDisabled}
-              onClick={gotoNext}
-            >
-              다음
-            </button>
+
+          <div className="replay-toolbar">
+            <div className="replay-toolbar-left">
+              <div className="replay-page-info">{pageInfo}</div>
+              <div className="replay-field">
+                <span className="replay-label">이벤트 필터(Event_Code)</span>
+                <input
+                  type="text"
+                  className="replay-filter-input"
+                  placeholder="예: ZONE_EXIT 또는 TP_PAID,TP_PASSED"
+                  value={eventFilter}
+                  onChange={e => setEventFilter(e.target.value)}
+                />
+              </div>
+              <button
+                type="button"
+                className="replay-btn replay-btn--sm"
+                onClick={() => setEventFilter('')}
+              >
+                clear
+              </button>
+            </div>
+            <div className="replay-actions">
+              <button
+                type="button"
+                className="replay-btn"
+                disabled={prevDisabled}
+                onClick={gotoPrev}
+              >
+                이전
+              </button>
+              <button
+                type="button"
+                className="replay-btn"
+                disabled={nextDisabled}
+                onClick={gotoNext}
+              >
+                다음
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div style={{ fontSize: '13px', color: '#555', marginBottom: '8px' }}>
-          {status}
-        </div>
+          <p className="replay-status desc">{status}</p>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table
-            style={{
-              width: '100%',
-              borderCollapse: 'collapse',
-              fontSize: '13px',
-            }}
-          >
-            <thead>
-              <tr style={{ backgroundColor: '#fafafa' }}>
-                {[
-                  'No',
-                  '시각(UTC)',
-                  '이벤트',
-                  'ID',
-                  'CLASS',
-                  'ZONE',
-                  '의류',
-                  '색상',
-                  '결제 상태',
-                  'pay_kind',
-                  'card',
-                  '결제번호',
-                  'clip',
-                  '상세',
-                ].map(col => (
-                  <th
-                    key={col}
-                    style={{
-                      border: '1px solid #e8e8e8',
-                      padding: '8px 6px',
-                      textAlign: 'left',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {displayRows.length === 0 ? (
+          <div className="replay-table-wrap">
+            <table className="replay-table">
+              <thead>
                 <tr>
-                  <td
-                    colSpan={14}
-                    style={{
-                      border: '1px solid #e8e8e8',
-                      padding: '16px',
-                      textAlign: 'center',
-                      color: '#999',
-                    }}
-                  >
-                    표시할 이벤트가 없습니다. (조건/페이지를 확인하세요)
-                  </td>
+                  {[
+                    'No',
+                    '시각(UTC)',
+                    '이벤트',
+                    'ID',
+                    'CLASS',
+                    'ZONE',
+                    '의류',
+                    '색상',
+                    '결제 상태',
+                    'pay_kind',
+                    'card',
+                    '결제번호',
+                    'clip',
+                    '상세',
+                  ].map(col => (
+                    <th key={col}>{col}</th>
+                  ))}
                 </tr>
-              ) : (
-                displayRows.map((row, i) => {
-                  const fashionStatus = String(row.fashionStatus || '')
-                  return (
-                    <tr key={`${row.groupKey}-${i}`}>
-                      <td style={cellStyle}>{i + 1}</td>
-                      <td style={{ ...cellStyle, fontFamily: 'monospace' }}>
-                        {row.ts_rfc3339}
-                      </td>
-                      <td style={cellStyle}>{row.code}</td>
-                      <td style={{ ...cellStyle, fontFamily: 'monospace' }}>
-                        {row.id}
-                      </td>
-                      <td style={cellStyle}>
-                        {formatClassDisplay(row.cls)}
-                      </td>
-                      <td style={cellStyle}>{row.zone}</td>
-                      <td style={cellStyle}>
-                        {fashionStatus === 'no_result'
-                          ? '-'
-                          : row.fashionTopClass}
-                      </td>
-                      <td style={cellStyle}>
-                        {fashionStatus === 'no_result'
-                          ? '-'
-                          : row.fashionTopColor}
-                      </td>
-                      <td style={cellStyle}>
-                        <PaymentBadge status={row.paymentStatus} />
-                      </td>
-                      <td style={cellStyle}>
-                        {String(row.payKind || '').toUpperCase()}
-                      </td>
-                      <td style={{ ...cellStyle, fontFamily: 'monospace' }}>
-                        {row.cardHex}
-                      </td>
-                      <td style={{ ...cellStyle, fontFamily: 'monospace' }}>
-                        {txnIdDisplay(row.txnHex)}
-                      </td>
-                      <td style={cellStyle}>
-                        <button
-                          type="button"
-                          style={btnSmallStyle}
-                          onClick={() => playClip(row.ts_wall_us)}
-                        >
-                          재생
-                        </button>
-                      </td>
-                      <td style={cellStyle}>
-                        <button
-                          type="button"
-                          style={btnSmallStyle}
-                          onClick={() => openDetail(row)}
-                        >
-                          보기
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {displayRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={14} className="replay-empty">
+                      표시할 이벤트가 없습니다. (조건/페이지를 확인하세요)
+                    </td>
+                  </tr>
+                ) : (
+                  displayRows.map((row, i) => {
+                    const fashionStatus = String(row.fashionStatus || '')
+                    return (
+                      <tr key={`${row.groupKey}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td className="mono">{row.ts_rfc3339}</td>
+                        <td>{row.code}</td>
+                        <td className="mono">{row.id}</td>
+                        <td>{formatClassDisplay(row.cls)}</td>
+                        <td>{row.zone}</td>
+                        <td>
+                          {fashionStatus === 'no_result'
+                            ? '-'
+                            : row.fashionTopClass}
+                        </td>
+                        <td>
+                          {fashionStatus === 'no_result'
+                            ? '-'
+                            : row.fashionTopColor}
+                        </td>
+                        <td>
+                          <PaymentBadge status={row.paymentStatus} />
+                        </td>
+                        <td>{String(row.payKind || '').toUpperCase()}</td>
+                        <td className="mono">{row.cardHex}</td>
+                        <td className="mono">{txnIdDisplay(row.txnHex)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="replay-btn replay-btn--sm"
+                            onClick={() => playClip(row.ts_wall_us)}
+                          >
+                            재생
+                          </button>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="replay-btn replay-btn--sm"
+                            onClick={() => openDetail(row)}
+                          >
+                            보기
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
 
-      <section
-        style={{
-          ...panelStyle,
-          padding: '8px',
-        }}
-      >
-        <video
-          ref={videoRef}
-          controls
-          playsInline
-          style={{
-            width: '100%',
-            maxHeight: '480px',
-            backgroundColor: '#000',
-          }}
-        />
-      </section>
+        <div className="video-wrap replay-video-wrap">
+          <div className="video-box">
+            <div className="video-card">
+              <div className="video replay-video">
+                <video ref={videoRef} controls playsInline />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {detailOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="이벤트 상세"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '24px',
-          }}
+          className="replay-modal"
           onClick={() => setDetailOpen(false)}
         >
           <div
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: '8px',
-              width: 'min(900px, 100%)',
-              maxHeight: '80vh',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-            }}
+            className="replay-modal-panel"
             onClick={e => e.stopPropagation()}
           >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px 16px',
-                borderBottom: '1px solid #eee',
-              }}
-            >
-              <div style={{ fontWeight: 600 }}>{detailTitle}</div>
+            <div className="replay-modal-header">
+              <div>{detailTitle}</div>
               <button
                 type="button"
-                style={btnSmallStyle}
+                className="replay-btn replay-btn--sm"
                 onClick={() => setDetailOpen(false)}
               >
                 닫기
               </button>
             </div>
-            <pre
-              style={{
-                margin: 0,
-                padding: '16px',
-                overflow: 'auto',
-                fontSize: '12px',
-                lineHeight: 1.5,
-                flex: 1,
-              }}
-            >
-              {detailPayload}
-            </pre>
+            <pre>{detailPayload}</pre>
           </div>
         </div>
       )}
     </div>
   )
-}
-
-const cellStyle: React.CSSProperties = {
-  border: '1px solid #e8e8e8',
-  padding: '6px',
-  verticalAlign: 'top',
 }

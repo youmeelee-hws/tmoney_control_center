@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { getStationGates, getGateStreams } from '@/api/devImageBackendApi'
 import TestPlayerSlot from '@/components/TestPlayerSlot'
-import { useStationContext } from '@/routes/DevRouter'
+import { useStationContext } from '@/contexts/StationContext'
 
 // Helper function for calculating thumbnail columns (temp.tsx와 동일)
 function calcThumbCols(len: number) {

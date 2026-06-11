@@ -4,11 +4,9 @@ import live from '@/assets/images/live.svg'
 import PlayerSlot from '@/components/PlayerSlot'
 import { getDevImageConfig } from '@/api/devImageBackendApi'
 
-const StreamingPage: React.FC = () => {
+const LiveMonitoringPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true)
-  // TODO 선택된 지하철역의 gate 목록 조회
   const [gates, setGates] = useState<string[]>()
-  // 선택된 gate 목록 관리
   const [selectedGate, setSelectedGate] = useState<string[]>()
   const [whepUrl, setWhepUrl] = useState('')
 
@@ -23,17 +21,12 @@ const StreamingPage: React.FC = () => {
     getGates()
   }, [])
 
-  // gate 선택 핸들러
-  const handleSelectGate = (gate: string) => {
-    // if (selectedGate.includes(gate)) {
-    //   setSelectedGate(selectedGate.filter(g => g !== gate))
-    // } else {
-    //   setSelectedGate(prev => [...prev, gate])
-    // }
+  const handleSelectGate = (_gate: string) => {
+    // TODO: gate 다중 선택
   }
-  // gate 전체 선택 핸들러
+
   const handleSelectGateAll = () => {
-    // setSelectedGate(gates)
+    // TODO: gate 전체 선택
   }
 
   return (
@@ -90,4 +83,4 @@ const StreamingPage: React.FC = () => {
   )
 }
 
-export default StreamingPage
+export default LiveMonitoringPage

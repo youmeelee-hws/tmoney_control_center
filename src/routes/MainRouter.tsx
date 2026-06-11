@@ -4,18 +4,17 @@ import { RouteConfig } from '@/types/route'
 import GatewayPage from '@/pages/00_Gateway/GatewayPage'
 
 // 서브 라우터 import
-import { devRoutes } from '@/routes/DevRouter'
+import { devRoutes } from '@/routes/devRoutes'
+import { controlRoutes } from '@/routes/controlRoutes'
 import { pubRoutes } from '@/routes/PubRouter'
 
 const routes: RouteConfig[] = [
-  // 1. 개발용 게이트웨이 라우트
   {
     path: '/',
     element: <GatewayPage />,
   },
-  // 2. 개발 라우트
+  ...controlRoutes,
   ...devRoutes,
-  // 3. 퍼블리싱 라우트
   ...pubRoutes,
   // 4. 404 Not Found
   {

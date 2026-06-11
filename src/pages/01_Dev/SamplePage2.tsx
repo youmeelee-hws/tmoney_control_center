@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import clsx from 'clsx'
 import { getStationGates, getGateStreams } from '@/api/devImageBackendApi'
 import TestPlayerSlot from '@/components/TestPlayerSlot'
-import { useStationContext } from '@/routes/DevRouter'
+import { useStationContext } from '@/contexts/StationContext'
 
 type LayoutPreset = '3x3' | '2x2' | '4x4'
 

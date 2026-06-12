@@ -174,54 +174,71 @@
   .replay-panel {
     background: rgba(255, 255, 255, 0.08);
     border-radius: variables.$cd-border-radius;
-    padding: 2.4rem;
-    margin-bottom: 1.6rem;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.2rem;
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .replay-desc {
-    margin: 0.6rem 0 2rem;
+    margin: 0 0 0.8rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
   }
 
   .replay-controls {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-    gap: 1.6rem;
-    margin-bottom: 2rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem 1rem;
+    margin-bottom: 0.8rem;
+
+    @media (max-width: 1100px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .replay-field {
+    min-width: 0;
+
     .replay-label {
       display: block;
-      font-size: 1.3rem;
+      font-size: 1.1rem;
       color: rgba(255, 255, 255, 0.65);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.3rem;
     }
 
     input,
     select {
       width: 100%;
-      height: 4rem;
-      font-size: 1.4rem;
+      height: 3rem;
+      font-size: 1.2rem;
+    }
+
+    &--inline {
+      flex: 1;
+      min-width: 14rem;
     }
   }
 
   .replay-actions {
     display: flex;
-    gap: 0.8rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
-    align-items: flex-end;
-    height: 100%;
+    align-items: center;
   }
 
   .replay-btn {
     @include button-border-style(rgba(255, 255, 255, 0.5));
-    height: 4rem;
-    font-size: 1.4rem;
+    height: 3rem;
+    font-size: 1.2rem;
     color: #fff;
     border-color: rgba(255, 255, 255, 0.35);
     background: rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
 
     &:disabled {
       opacity: 0.4;
@@ -231,53 +248,63 @@
 
   .replay-btn--primary {
     @include button-style(variables.$primary-color);
-    height: 4rem;
-    font-size: 1.4rem;
+    height: 3rem;
+    font-size: 1.2rem;
   }
 
   .replay-btn--sm {
-    height: 3rem;
-    font-size: 1.2rem;
-    padding: 0 1.2rem;
-    line-height: 3rem;
+    height: 2.8rem;
+    font-size: 1.1rem;
+    padding: 0 1rem;
+    line-height: 2.8rem;
   }
 
   .replay-toolbar {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 1.2rem;
-    padding-top: 1.6rem;
+    gap: 0.6rem 1rem;
+    padding-top: 0.8rem;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
-    margin-bottom: 1.2rem;
+    margin-bottom: 0.6rem;
   }
 
   .replay-toolbar-left {
     display: flex;
-    align-items: flex-end;
-    gap: 1.2rem;
+    align-items: center;
+    gap: 0.8rem;
     flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
   }
 
   .replay-page-info {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     color: #efefef;
-    min-width: 8rem;
+    min-width: 6rem;
+    white-space: nowrap;
   }
 
   .replay-filter-input {
-    min-width: 24rem;
+    min-width: 16rem;
+    flex: 1;
   }
 
   .replay-status {
-    margin-bottom: 1.2rem;
+    margin-bottom: 0.6rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
   }
 
   .replay-table-wrap {
-    max-height: clamp(18rem, calc(100vh - 58rem), 40rem);
-    min-height: 18rem;
+    max-height: clamp(16rem, calc(100vh - 46rem), 42rem);
+    min-height: 14rem;
     overflow: auto;
+
+    @media (max-width: 900px) {
+      max-height: clamp(14rem, calc(100vh - 48rem), 36rem);
+    }
 
     &::-webkit-scrollbar {
       width: 0.6rem;
@@ -306,7 +333,7 @@
     th,
     td {
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 0.8rem 0.6rem;
+      padding: 0.5rem 0.5rem;
       text-align: left;
       white-space: nowrap;
       vertical-align: top;
@@ -350,7 +377,7 @@
 
     .video-card .video,
     .replay-video {
-      height: min(28rem, 32vh) !important;
+      height: min(22rem, 28vh) !important;
     }
 
     video {

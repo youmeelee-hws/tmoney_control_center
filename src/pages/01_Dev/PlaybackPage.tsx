@@ -632,32 +632,12 @@ export default function PlaybackPage() {
                 onChange={e => setEndLocal(e.target.value)}
               />
             </div>
-            <div className="replay-field">
-              <span className="replay-label">actions</span>
-              <div className="replay-actions">
-                <button
-                  type="button"
-                  className="replay-btn replay-btn--primary"
-                  disabled={loading}
-                  onClick={() => loadEvents({ reset: true })}
-                >
-                  이벤트 불러오기
-                </button>
-                <button
-                  type="button"
-                  className="replay-btn"
-                  onClick={() => loadSolutions(config?.solution_id || null)}
-                >
-                  solution 목록 갱신
-                </button>
-              </div>
-            </div>
           </div>
 
           <div className="replay-toolbar">
             <div className="replay-toolbar-left">
               <div className="replay-page-info">{pageInfo}</div>
-              <div className="replay-field">
+              <div className="replay-field replay-field--inline">
                 <span className="replay-label">이벤트 필터(Event_Code)</span>
                 <input
                   type="text"
@@ -678,7 +658,22 @@ export default function PlaybackPage() {
             <div className="replay-actions">
               <button
                 type="button"
-                className="replay-btn"
+                className="replay-btn replay-btn--sm replay-btn--primary"
+                disabled={loading}
+                onClick={() => loadEvents({ reset: true })}
+              >
+                이벤트 불러오기
+              </button>
+              <button
+                type="button"
+                className="replay-btn replay-btn--sm"
+                onClick={() => loadSolutions(config?.solution_id || null)}
+              >
+                solution 갱신
+              </button>
+              <button
+                type="button"
+                className="replay-btn replay-btn--sm"
                 disabled={prevDisabled}
                 onClick={gotoPrev}
               >
@@ -686,7 +681,7 @@ export default function PlaybackPage() {
               </button>
               <button
                 type="button"
-                className="replay-btn"
+                className="replay-btn replay-btn--sm"
                 disabled={nextDisabled}
                 onClick={gotoNext}
               >

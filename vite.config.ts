@@ -14,6 +14,8 @@ export default defineConfig({
   },
   server: {
     port: 5174,
+    host: true,
+    allowedHosts: ['spark-03.rnd.hyconsoft.com'],
     proxy: {
       "/api": {
         target: "http://127.0.0.1:18000",

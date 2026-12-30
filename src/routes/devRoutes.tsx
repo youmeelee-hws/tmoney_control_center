@@ -11,6 +11,14 @@ import TestStreaming from '@/pages/01_Dev/TestStreaming'
 import StatsSamplePage1 from '@/pages/01_Dev/StatsSamplePage1'
 import StatsSamplePage2 from '@/pages/01_Dev/StatsSamplePage2'
 import StatsSamplePage3 from '@/pages/01_Dev/StatsSamplePage3'
+import RenewalLayout from '@/layouts/RenewalLayout'
+import RenewalHome from '@/pages/01_Dev/renewal/RenewalHome'
+import RenewalPlaceholderPage from '@/pages/01_Dev/renewal/RenewalPlaceholderPage'
+import ResourceMapPage from '@/pages/01_Dev/renewal/ResourceMapPage'
+import GateConfigurationPage from '@/pages/01_Dev/renewal/GateConfigurationPage'
+import AccountsPage from '@/pages/01_Dev/renewal/AccountsPage'
+import RenewalLivePage from '@/pages/01_Dev/renewal/RenewalLivePage'
+import RenewalSetupPage from '@/pages/01_Dev/renewal/RenewalSetupPage'
 
 export const devRoutes: RouteConfig[] = [
   {
@@ -38,6 +46,39 @@ export const devRoutes: RouteConfig[] = [
     element: <NewLayout2 />,
     children: [
       { path: 'sample3', element: <SamplePage3 /> },
+    ],
+  },
+  { path: '/dev/renewal-setup', element: <RenewalSetupPage /> },
+  {
+    path: '/dev/renewal',
+    element: <RenewalLayout />,
+    children: [
+      { path: '', element: <RenewalHome /> },
+      { path: 'live', element: <RenewalLivePage /> },
+      { path: 'history', element: <RenewalPlaceholderPage title="이력 조회" /> },
+      { path: 'stats', element: <RenewalPlaceholderPage title="통계 분석" /> },
+      { path: 'gate-configuration', element: <GateConfigurationPage /> },
+      { path: 'resources', element: <ResourceMapPage /> },
+      {
+        path: 'resources/gates',
+        element: <RenewalPlaceholderPage parent="자원" title="게이트" />,
+      },
+      {
+        path: 'resources/edge-devices',
+        element: <RenewalPlaceholderPage parent="자원" title="엣지 장치" />,
+      },
+      {
+        path: 'resources/engines',
+        element: <RenewalPlaceholderPage parent="자원" title="엔진" />,
+      },
+      {
+        path: 'resources/access-keys',
+        element: (
+          <RenewalPlaceholderPage parent="자원" title="엣지 장치 접속 키" />
+        ),
+      },
+      { path: 'accounts', element: <AccountsPage /> },
+      { path: 'maintenance', element: <RenewalPlaceholderPage title="유지보수" /> },
     ],
   },
 ]

@@ -137,6 +137,21 @@ const DevTestPage: React.FC = () => {
     },
   ]
 
+  const renewalSamples: NavCard[] = [
+    {
+      title: '운영 관제',
+      subtitle: '메뉴 구성 · 진입 화면',
+      onClick: () => navigate('/dev/renewal'),
+      accent: '#1d39c4',
+    },
+    {
+      title: '담당 역 지정',
+      subtitle: '최초 설정 화면',
+      onClick: () => navigate('/dev/renewal-setup'),
+      accent: '#1d39c4',
+    },
+  ]
+
   return (
     <div className="portal-page portal-shell">
       <div className="portal-shell-inner">
@@ -175,6 +190,15 @@ const DevTestPage: React.FC = () => {
                     실시간 모니터링
                   </div>
                   <CardGrid items={monitorSamples} columns={3} />
+                </div>
+                <div>
+                  <div
+                    className="portal-subgroup-label"
+                    style={{ color: '#1d39c4' }}
+                  >
+                    관제 리뉴얼
+                  </div>
+                  <CardGrid items={renewalSamples} columns={3} />
                 </div>
               </div>
             </SectionBlock>

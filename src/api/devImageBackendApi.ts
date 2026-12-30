@@ -1,4 +1,11 @@
 import { get } from './http'
+import {
+  MOCK_CONFIG,
+  MOCK_GATES,
+  MOCK_STATIONS,
+  MOCK_STREAMS,
+  USE_MOCK,
+} from '@/mocks/mockData'
 
 export type DevImageConfig = {
   solution_id: string
@@ -155,6 +162,7 @@ function toQuery(params: Record<string, QueryValue>) {
 }
 
 export function getDevImageConfig() {
+  if (USE_MOCK) return Promise.resolve(MOCK_CONFIG)
   return get<DevImageConfig>('/config')
 }
 
@@ -195,6 +203,7 @@ export function getReplayClip(params: {
 }
 
 export async function getStations(): Promise<StationListResponse> {
+  if (USE_MOCK) return { stations: MOCK_STATIONS }
   const config = await getDevImageConfig()
   return {
     stations: [
@@ -209,6 +218,9 @@ export async function getStations(): Promise<StationListResponse> {
 export async function getStationGates(
   stationId: string
 ): Promise<GateListResponse> {
+  if (USE_MOCK) {
+    return { gates: MOCK_GATES.filter(gate => gate.stationId === stationId) }
+  }
   const config = await getDevImageConfig()
   return {
     gates: [
@@ -222,6 +234,9 @@ export async function getStationGates(
 }
 
 export async function getGateStreams(gateId: string): Promise<StreamListResponse> {
+  if (USE_MOCK) {
+    return { streams: MOCK_STREAMS.filter(stream => stream.gateId === gateId) }
+  }
   const config = await getDevImageConfig()
   return {
     streams: [

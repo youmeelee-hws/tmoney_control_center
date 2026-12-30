@@ -1,6 +1,8 @@
 import React from 'react'
 import { getDevImageConfig } from '@/api/devImageBackendApi'
 import { useWebRTCPlayer } from '@/hooks/useWebRTCPlayer'
+import { USE_MOCK } from '@/mocks/mockData'
+import { createMockStream } from '@/mocks/mockStream'
 
 // 애니메이션 스타일 추가
 const style = document.createElement('style')
@@ -37,6 +39,7 @@ export default function TestPlayerSlot({
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const [configWhepUrl, setConfigWhepUrl] = React.useState('')
   const [configError, setConfigError] = React.useState<string | null>(null)
+  const [mockPlaying, setMockPlaying] = React.useState(false)
 
   // detected prop으로 감지 상태 제어
   const isDetected = detected
@@ -44,6 +47,8 @@ export default function TestPlayerSlot({
   const badgeColor = isDetected ? '#f6335a' : '#09dc99'
 
   React.useEffect(() => {
+    if (USE_MOCK) return
+
     if (directWhepUrl) {
       setConfigWhepUrl('')
       setConfigError(null)
@@ -70,7 +75,7 @@ export default function TestPlayerSlot({
     }
   }, [directWhepUrl])
 
-  const whepUrl = directWhepUrl || configWhepUrl
+  const whepUrl = USE_MOCK ? '' : directWhepUrl || configWhepUrl
 
   // 디버깅용 로그
   React.useEffect(() => {
@@ -83,7 +88,31 @@ export default function TestPlayerSlot({
     autoPlay: true,
     streamId,
   })
-  const fallbackStatus = configError || (whepUrl ? webrtcState : 'loading_config')
+  React.useEffect(() => {
+    if (!USE_MOCK) return
+    const video = videoRef.current
+    if (!video) return
+
+    const mock = createMockStream(streamId)
+    video.srcObject = mock.stream
+    video.play().catch(() => {})
+    setMockPlaying(true)
+
+    return () => {
+      video.srcObject = null
+      mock.stop()
+      setMockPlaying(false)
+    }
+  }, [streamId])
+
+  const playerState = USE_MOCK
+    ? mockPlaying
+      ? 'playing'
+      : 'connecting'
+    : webrtcState
+  const fallbackStatus = USE_MOCK
+    ? playerState
+    : configError || (whepUrl ? webrtcState : 'loading_config')
 
   // mode가 'thumb'일 때는 썸네일 스타일
   if (mode === 'thumb') {
@@ -137,7 +166,7 @@ export default function TestPlayerSlot({
             border: '1px solid rgba(255, 255, 255, 0.1)',
           }}
         >
-          {streamId} / {webrtcState}
+          {streamId} / {playerState}
         </div>
 
         {/* 상태 뱃지 */}
@@ -169,18 +198,18 @@ export default function TestPlayerSlot({
             height: '100%',
             objectFit: 'contain',
             display:
-              webrtcState === 'playing' ||
-              webrtcState === 'connected' ||
-              webrtcState === 'rendering'
+              playerState === 'playing' ||
+              playerState === 'connected' ||
+              playerState === 'rendering'
                 ? 'block'
                 : 'none',
           }}
         />
         {/* 로딩/에러 상태 표시 */}
         {!(
-          webrtcState === 'playing' ||
-          webrtcState === 'connected' ||
-          webrtcState === 'rendering'
+          playerState === 'playing' ||
+          playerState === 'connected' ||
+          playerState === 'rendering'
         ) && (
           <div
             style={{
@@ -266,18 +295,18 @@ export default function TestPlayerSlot({
           height: '100%',
           objectFit: 'contain',
           display:
-            webrtcState === 'playing' ||
-            webrtcState === 'connected' ||
-            webrtcState === 'rendering'
+            playerState === 'playing' ||
+            playerState === 'connected' ||
+            playerState === 'rendering'
               ? 'block'
               : 'none',
         }}
       />
       {/* 로딩/에러 상태 표시 */}
       {!(
-        webrtcState === 'playing' ||
-        webrtcState === 'connected' ||
-        webrtcState === 'rendering'
+        playerState === 'playing' ||
+        playerState === 'connected' ||
+        playerState === 'rendering'
       ) && (
         <div
           style={{

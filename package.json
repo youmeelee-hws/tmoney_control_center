@@ -8,6 +8,7 @@
     "dev:dev": "vite --mode development",
     "dev:staging": "vite --mode staging",
     "dev:prod": "vite --mode production",
+    "dev:mock": "vite --mode mock",
     "build": "tsc --noEmit && vite build",
     "build:dev": "tsc --noEmit && vite build --mode development",
     "build:staging": "tsc --noEmit && vite build --mode staging",
